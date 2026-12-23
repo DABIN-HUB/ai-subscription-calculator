@@ -6,3 +6,5 @@
 The dependency-free TypeScript core is at [`src/cost.ts`](src/cost.ts). `parseMonthlyCnyMinor` converts a user-entered CNY monthly price to integer cents. `estimateMinor` multiplies a valid monthly amount by 1–60 months, assuming a constant price. Both return `null` for invalid input. They do not fetch prices, calculate fees, or perform currency conversion. The standalone UI, embeds and storefront integration are not yet delivered.
 
 `compareMonthlyCnyPlans` accepts two or more independently identified monthly plans and returns each total and its difference from the lowest total, preserving input order and equal-price plans. Submit only comparable prices in CNY cents with the same fee basis: the core has no way to verify eligibility, taxes, delivery terms, or currencies supplied by the caller.
+
+`estimateStandardPeriods` projects the same monthly charge over 1, 3, 6 and 12 months. Those totals are estimates, not confirmed quarterly or annual offers, and include no automatic discount.

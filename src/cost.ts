@@ -14,6 +14,17 @@ export function estimateMinor(monthlyMinor: number, months: number): number | nu
   return monthlyMinor * months;
 }
 
+export function estimateStandardPeriods(monthlyMinor: number) {
+  if (estimateMinor(monthlyMinor, 1) === null) return null;
+  return {
+    unit: 'CNY_MINOR' as const,
+    monthly: monthlyMinor,
+    quarterly: monthlyMinor * 3,
+    semiannual: monthlyMinor * 6,
+    annual: monthlyMinor * 12,
+  };
+}
+
 export interface MonthlyCnyPlan {
   id: string;
   monthlyMinor: number;
