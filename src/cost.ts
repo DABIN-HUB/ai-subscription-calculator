@@ -13,3 +13,29 @@ export function estimateMinor(monthlyMinor: number, months: number): number | nu
   if (!Number.isInteger(months) || months < 1 || months > 60) return null;
   return monthlyMinor * months;
 }
+
+export interface MonthlyCnyPlan {
+  id: string;
+  monthlyMinor: number;
+}
+
+/** Compare 2+ distinct plans for the same number of months and currency. */
+export function compareMonthlyCnyPlans(plans: readonly MonthlyCnyPlan[], months: number) {
+  if (plans.length < 2) return null;
+  const seen = new Set<string>();
+  const rows: Array<MonthlyCnyPlan & { totalMinor: number }> = [];
+  let cheapestMinor = Infinity;
+  for (const { id, monthlyMinor } of plans) {
+    if (!id.trim() || seen.has(id)) return null;
+    const totalMinor = estimateMinor(monthlyMinor, months);
+    if (totalMinor === null) return null;
+    seen.add(id);
+    cheapestMinor = Math.min(cheapestMinor, totalMinor);
+    rows.push({ id, monthlyMinor, totalMinor });
+  }
+  return {
+    currency: 'CNY' as const,
+    months,
+    plans: rows.map((row) => ({ ...row, differenceFromCheapestMinor: row.totalMinor - cheapestMinor })),
+  };
+}
