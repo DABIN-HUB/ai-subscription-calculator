@@ -10,3 +10,5 @@ The dependency-free TypeScript core is at [`src/cost.ts`](src/cost.ts). `parseMo
 `estimateStandardPeriods` projects the same monthly charge over 1, 3, 6 and 12 months. Those totals are estimates, not confirmed quarterly or annual offers, and include no automatic discount.
 
 `compareRegionalPlans` compares manually sourced prices across CN, US, PH and other regions without assuming region implies currency. Every row must use the same currency (CNY, USD or PHP) and the same basis (`base` or `all-in`). It returns per-plan differences from the lowest price over the same period, or `null` for inconsistent inputs. No live rates, currency conversion or price lookup.
+
+`parseAmountMinor` parses a nonnegative decimal amount in any of the supported two-decimal currencies. `monthlyWithFeeMinor` takes a positive base price and a nonnegative, fixed monthly fee in the same currency's minor units; add taxes or other recurring charges only if you know them. For an already all-in price, enter zero additional fee. Excess precision, negative fees and totals above 1,000,000 currency units are rejected.

@@ -1,10 +1,20 @@
-/** Parse a positive CNY monthly amount without floating-point rounding. */
-export function parseMonthlyCnyMinor(input: string): number | null {
+/** Parse a nonnegative amount in a two-decimal currency without floating-point rounding. */
+export function parseAmountMinor(input: string): number | null {
   const text = input.trim();
   if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(text)) return null;
   const [whole, fraction = ''] = text.split('.');
   const minor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-  return minor > 0 && minor <= 100_000_000 ? minor : null;
+  return minor <= 100_000_000 ? minor : null;
+}
+
+export function parseMonthlyCnyMinor(input: string): number | null {
+  return parseAmountMinor(input) || null;
+}
+
+/** Add a user-supplied fixed monthly fee to a positive base price. */
+export function monthlyWithFeeMinor(baseMinor: number, feeMinor: number): number | null {
+  if (estimateMinor(baseMinor, 1) === null || !Number.isSafeInteger(feeMinor) || feeMinor < 0) return null;
+  return estimateMinor(baseMinor + feeMinor, 1);
 }
 
 /** Estimate a constant monthly charge; no tax, fee, or exchange-rate adjustment is implied. */
