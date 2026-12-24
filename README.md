@@ -1,9 +1,15 @@
 # ai-subscription-calculator
 星核AI商城｜免费 AI 订阅成本计算器与可嵌入组件 · Embeddable subscription cost calculator
 
-## Development status
+## Standalone calculator / 独立计算器
 
-The dependency-free TypeScript core is at [`src/cost.ts`](src/cost.ts). `parseMonthlyCnyMinor` converts a user-entered CNY monthly price to integer cents. `estimateMinor` multiplies a valid monthly amount by 1–60 months, assuming a constant price. Both return `null` for invalid input. They do not fetch prices, calculate fees, or perform currency conversion. The standalone UI, embeds and storefront integration are not yet delivered.
+[English usage and integration guide](docs/usage.en.md) · [中文使用与接入说明](docs/usage.zh-CN.md)
+
+Build with `node scripts/build.mjs` on Node.js 26.12.1. Serve `dist/` with any static HTTP server. No backend, account, or npm install is required. The main-site deployment is managed separately.
+
+## Calculation core
+
+The dependency-free TypeScript core is at [`src/cost.ts`](src/cost.ts). `parseMonthlyCnyMinor` converts a user-entered CNY monthly price to integer cents. `estimateMinor` multiplies a valid monthly amount by 1–60 months, assuming a constant price. Both return `null` for invalid input. These two functions do not fetch prices, calculate fees, or perform currency conversion.
 
 `compareMonthlyCnyPlans` accepts two or more independently identified monthly plans and returns each total and its difference from the lowest total, preserving input order and equal-price plans. Submit only comparable prices in CNY cents with the same fee basis: the core has no way to verify eligibility, taxes, delivery terms, or currencies supplied by the caller.
 
