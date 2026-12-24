@@ -8,3 +8,5 @@ The dependency-free TypeScript core is at [`src/cost.ts`](src/cost.ts). `parseMo
 `compareMonthlyCnyPlans` accepts two or more independently identified monthly plans and returns each total and its difference from the lowest total, preserving input order and equal-price plans. Submit only comparable prices in CNY cents with the same fee basis: the core has no way to verify eligibility, taxes, delivery terms, or currencies supplied by the caller.
 
 `estimateStandardPeriods` projects the same monthly charge over 1, 3, 6 and 12 months. Those totals are estimates, not confirmed quarterly or annual offers, and include no automatic discount.
+
+`compareRegionalPlans` compares manually sourced prices across CN, US, PH and other regions without assuming region implies currency. Every row must use the same currency (CNY, USD or PHP) and the same basis (`base` or `all-in`). It returns per-plan differences from the lowest price over the same period, or `null` for inconsistent inputs. No live rates, currency conversion or price lookup.

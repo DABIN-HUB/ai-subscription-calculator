@@ -32,6 +32,11 @@ export interface MonthlyCnyPlan {
 
 /** Compare 2+ distinct plans for the same number of months and currency. */
 export function compareMonthlyCnyPlans(plans: readonly MonthlyCnyPlan[], months: number) {
+  const result = compareMonthlyMinorPlans(plans, months);
+  return result && { currency: 'CNY' as const, ...result };
+}
+
+function compareMonthlyMinorPlans(plans: readonly MonthlyCnyPlan[], months: number) {
   if (plans.length < 2) return null;
   const seen = new Set<string>();
   const rows: Array<MonthlyCnyPlan & { totalMinor: number }> = [];
@@ -45,8 +50,37 @@ export function compareMonthlyCnyPlans(plans: readonly MonthlyCnyPlan[], months:
     rows.push({ id, monthlyMinor, totalMinor });
   }
   return {
-    currency: 'CNY' as const,
     months,
     plans: rows.map((row) => ({ ...row, differenceFromCheapestMinor: row.totalMinor - cheapestMinor })),
+  };
+}
+
+export const currencies = ['CNY', 'USD', 'PHP'] as const;
+export const regions = ['CN', 'US', 'PH', 'OTHER'] as const;
+export const priceBases = ['base', 'all-in'] as const;
+export type Currency = (typeof currencies)[number];
+export type Region = (typeof regions)[number];
+export type PriceBasis = (typeof priceBases)[number];
+
+export interface RegionalPlan extends MonthlyCnyPlan {
+  currency: Currency;
+  region: Region;
+  basis: PriceBasis;
+}
+
+/** Compare user-sourced prices only when currency and fee basis agree. No FX. */
+export function compareRegionalPlans(plans: readonly RegionalPlan[], months: number) {
+  const first = plans[0];
+  if (!first || !currencies.includes(first.currency) || !priceBases.includes(first.basis)) return null;
+  if (plans.some((plan) => plan.currency !== first.currency || plan.basis !== first.basis || !regions.includes(plan.region))) {
+    return null;
+  }
+  const comparison = compareMonthlyMinorPlans(plans, months);
+  if (!comparison) return null;
+  return {
+    currency: first.currency,
+    basis: first.basis,
+    months,
+    plans: comparison.plans.map((row, index) => ({ ...row, region: plans[index].region })),
   };
 }
